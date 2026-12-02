@@ -87,7 +87,33 @@ interface NavItem {
       <ng-template #loggedOut>
         <a class="np-login-link" routerLink="/auth/login">Iniciar sesión</a>
       </ng-template>
+
+      <!-- Menú para pantallas angostas (tablet y celular) -->
+      <button
+        class="np-burger"
+        type="button"
+        [attr.aria-expanded]="menuMovil()"
+        aria-controls="np-menu-movil"
+        [attr.aria-label]="menuMovil() ? 'Cerrar menú' : 'Abrir menú'"
+        (click)="toggleMenuMovil($event)"
+      >
+        {{ menuMovil() ? '✕' : '☰' }}
+      </button>
     </nav>
+
+    <div *ngIf="menuMovil()" id="np-menu-movil" class="np-menu-movil" role="menu">
+      <a
+        *ngFor="let item of navItems"
+        [routerLink]="item.route"
+        routerLinkActive="active-link"
+        [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+        class="np-menu-movil-item"
+        role="menuitem"
+        (click)="cerrarMenuMovil()"
+        >→ {{ item.label }}</a
+      >
+      <a routerLink="/reservas" class="np-cta-btn np-menu-movil-cta" (click)="cerrarMenuMovil()">Reservar ahora</a>
+    </div>
 
     <div *ngIf="activeMenu()" class="np-overlay" (click)="onLeave()"></div>
   `,
@@ -118,6 +144,66 @@ interface NavItem {
       right: 0;
       left: auto;
     }
+
+    /* ── Responsivo ── */
+    .np-burger {
+      display: none;
+      background: transparent;
+      border: 1px solid #333;
+      color: var(--np-white);
+      font-size: 18px;
+      line-height: 1;
+      width: 40px;
+      height: 40px;
+      margin-left: 12px;
+      cursor: pointer;
+      flex: none;
+      &:hover { border-color: var(--np-accent); color: var(--np-accent); }
+    }
+    .np-menu-movil {
+      position: sticky;
+      top: 69px;
+      z-index: 199;
+      display: flex;
+      flex-direction: column;
+      background: #0d0d0d;
+      border-bottom: 2px solid var(--np-accent);
+      padding: 8px 20px 16px;
+    }
+    .np-menu-movil-item {
+      padding: 12px 4px;
+      color: var(--np-gray);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 14px;
+      border-bottom: 1px solid #1a1a1a;
+      &.active-link, &:hover { color: var(--np-accent); }
+    }
+    .np-menu-movil-cta { margin-top: 14px; text-align: center; }
+
+    /* Laptops 1025–1280 px: enlaces más compactos para que quepa todo */
+    @media (max-width: 1280px) {
+      :host ::ng-deep .np-nav { padding: 16px 24px; }
+      :host ::ng-deep .np-nav-item a { padding: 8px 10px; font-size: 13px; letter-spacing: 1px; }
+      :host ::ng-deep .np-logo { font-size: 18px; letter-spacing: 2.5px; }
+      .np-cta-btn { font-size: 12px; padding: 9px 14px; }
+    }
+    /* Tablet: los enlaces pasan al menú desplegable */
+    @media (max-width: 1100px) {
+      :host ::ng-deep .np-nav-links { display: none; }
+      .np-burger { display: inline-flex; align-items: center; justify-content: center; }
+      :host ::ng-deep .np-nav { gap: 8px; }
+      :host ::ng-deep .np-logo { margin-right: auto; }
+    }
+    /* Celular: solo logo, cuenta y menú (el botón de reservar vive en el menú) */
+    @media (max-width: 560px) {
+      :host ::ng-deep .np-nav { padding: 12px 14px; }
+      :host ::ng-deep .np-logo-text { display: none; }
+      .np-nav > .np-cta-btn { display: none; }
+      .np-account, .np-login-link { margin-left: 0; }
+      .np-menu-movil { top: 65px; }
+    }
   `],
 })
 export class NavbarComponent {
@@ -127,6 +213,7 @@ export class NavbarComponent {
 
   activeMenu = signal<string | null>(null);
   accountMenuOpen = signal(false);
+  menuMovil = signal(false);
 
   navItems: NavItem[] = [
     { label: 'Inicio', route: '/' },
@@ -166,6 +253,15 @@ export class NavbarComponent {
   toggleAccountMenu(event: Event): void {
     event.stopPropagation();
     this.accountMenuOpen.update((open) => !open);
+  }
+
+  toggleMenuMovil(event: Event): void {
+    event.stopPropagation();
+    this.menuMovil.update((v) => !v);
+  }
+
+  cerrarMenuMovil(): void {
+    this.menuMovil.set(false);
   }
 
   @HostListener('document:click')

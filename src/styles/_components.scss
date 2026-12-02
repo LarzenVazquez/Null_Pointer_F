@@ -1918,3 +1918,44 @@ a.info-val {
     grid-template-columns: 1fr;
   }
 }
+
+// RESPONSIVO — CELULARES (≤ 480 px)
+// Ajustes para que ninguna sección provoque scroll horizontal en pantallas de 360 px.
+@media (max-width: 480px) {
+  .np-equipo-grid {
+    grid-template-columns: 1fr;
+  }
+  .np-equip-item,
+  .chat-input,
+  .contacto-grid > * {
+    min-width: 0;
+  }
+  .chat-input {
+    font-size: 14px;
+    padding: 14px 12px;
+  }
+  .chat-send {
+    padding: 14px 14px;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .contacto-grid {
+    gap: 24px;
+  }
+  .np-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .np-tab {
+    flex: none;
+    padding: 12px 14px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .contacto-grid textarea,
+  .contacto-grid input {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}

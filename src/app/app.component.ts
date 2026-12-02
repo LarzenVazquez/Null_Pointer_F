@@ -4,6 +4,7 @@ import { NgIf } from '@angular/common';
 import { NavbarComponent } from '@layouts/public-layout/components/navbar/navbar.component';
 import { FooterComponent } from '@layouts/public-layout/components/footer/footer.component';
 import { SeasonalThemeComponent } from '@shared/components/seasonal-theme/seasonal-theme.component';
+import { PwaBannerComponent } from '@shared/components/pwa-banner/pwa-banner.component';
 import { EventoCalendarioService } from '@services/evento-calendario.service';
 import { AnalyticsService } from '@core/services/analytics.service';
 import { filter, map } from 'rxjs';
@@ -18,6 +19,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
     NavbarComponent,
     FooterComponent,
     SeasonalThemeComponent,
+    PwaBannerComponent,
   ],
   template: `
     <app-seasonal-theme />
@@ -33,6 +35,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
       </main>
       <app-footer *ngIf="!isAdminRoute()" />
     </div>
+
+    <app-pwa-banner />
   `,
   styles: [
     `

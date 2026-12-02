@@ -39,10 +39,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       return from(sesion.renovar()).pipe(
-        catchError(() => {
-          router.navigate(['/auth/login'], {
-            queryParams: { redirect: router.url, expirada: 1 },
-          });
+        catchError((errRenovar: unknown) => {
+          // Solo se manda al login si el servidor rechazó la sesión; sin red se queda donde está.
+          const rechazada =
+            errRenovar instanceof HttpErrorResponse &&
+            (errRenovar.status === 401 || errRenovar.status === 403);
+          if (rechazada) {
+            router.navigate(['/auth/login'], {
+              queryParams: { redirect: router.url, expirada: 1 },
+            });
+          }
           return throwError(() => err);
         }),
         switchMap((res) => next(conToken(req, res.accessToken))),

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpBackend, HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Subject, firstValueFrom } from 'rxjs';
 import { environment } from '@environments/environment';
 import { UserRole } from '@models/user.model';
@@ -56,7 +56,10 @@ export class SesionService {
           return res;
         })
         .catch((err) => {
-          this.expirada$.next();
+          // Solo se cierra la sesión si el servidor rechazó la cookie (401/403).
+          // Sin conexión (status 0) o con el backend caído/arrancando (5xx) la sesión local
+          // se conserva: la PWA sigue funcionando con lo guardado y se renueva al volver la red.
+          if (esRechazoDeSesion(err)) this.expirada$.next();
           throw err;
         })
         .finally(() => {
@@ -65,4 +68,8 @@ export class SesionService {
     }
     return this.enCurso;
   }
+}
+
+function esRechazoDeSesion(err: unknown): boolean {
+  return err instanceof HttpErrorResponse && (err.status === 401 || err.status === 403);
 }
