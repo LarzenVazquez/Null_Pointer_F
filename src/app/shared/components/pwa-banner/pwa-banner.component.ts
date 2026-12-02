@@ -15,24 +15,26 @@ import { PwaService } from '@core/services/pwa.service';
     <div class="pwa-stack" aria-live="polite">
       @if (pwa.sinConexion()) {
         <div class="pwa-toast pwa-offline" role="status">
-          <span class="dot"></span>
+          <span class="tag tag-off">[ OFFLINE ]</span>
           <span>Sin conexión · mostrando datos guardados</span>
         </div>
       }
 
       @if (pwa.actualizacionLista()) {
         <div class="pwa-toast" role="status">
+          <span class="tag">[ UPD ]</span>
           <span>Hay una versión nueva de Null Pointer.</span>
           <button type="button" class="btn-accent" (click)="pwa.actualizar()">Actualizar</button>
-          <button type="button" class="btn-ghost" aria-label="Cerrar" (click)="pwa.descartarActualizacion()">✕</button>
+          <button type="button" class="btn-ghost" aria-label="Cerrar" (click)="pwa.descartarActualizacion()">[x]</button>
         </div>
       }
 
       @if (pwa.puedeInstalar() && !pwa.instalada() && !cerrado()) {
         <div class="pwa-toast" role="status">
+          <span class="tag">[ APP ]</span>
           <span>Instala Null Pointer para reservar más rápido.</span>
           <button type="button" class="btn-accent" (click)="pwa.instalar()">Instalar</button>
-          <button type="button" class="btn-ghost" aria-label="Cerrar" (click)="cerrado.set(true)">✕</button>
+          <button type="button" class="btn-ghost" aria-label="Cerrar" (click)="cerrado.set(true)">[x]</button>
         </div>
       }
     </div>
@@ -68,12 +70,14 @@ import { PwaService } from '@core/services/pwa.service';
       .pwa-offline {
         border-left-color: #ff4d00;
       }
-      .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #ff4d00;
-        flex: none;
+      .tag {
+        color: var(--np-accent, #c8ff00);
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+      }
+      .tag-off {
+        color: #ff4d00;
       }
       button {
         font: inherit;

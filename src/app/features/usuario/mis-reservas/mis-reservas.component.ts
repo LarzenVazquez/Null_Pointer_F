@@ -5,6 +5,7 @@ import { AuthService } from '@core/services/auth.service';
 import { ReservaService } from '@core/services/reserva.service';
 import { mensajeDeError } from '@core/utils/http-error.util';
 import { EstadoReserva, Reserva } from '@models/reserva.model';
+import { ToastService } from '@core/services/toast.service';
 
 type Filtro = 'todas' | EstadoReserva;
 
@@ -127,6 +128,7 @@ type Filtro = 'todas' | EstadoReserva;
 export class MisReservasComponent {
   private auth = inject(AuthService);
   private reservaService = inject(ReservaService);
+  private toast = inject(ToastService);
 
   private refresh = signal(0);
   cancelandoId = signal<string | null>(null);
@@ -153,14 +155,21 @@ export class MisReservasComponent {
   );
 
   async cancelar(reserva: Reserva): Promise<void> {
-    if (!confirm(`¿Cancelar la reserva de ${reserva.salaNombre} el ${reserva.fecha}?`)) return;
+    const confirmado = await this.toast.confirmar(
+      `¿Cancelar la reserva de ${reserva.salaNombre} el ${reserva.fecha}?`,
+      { aceptar: 'Sí, cancelar', cancelar: 'No', peligro: true },
+    );
+    if (!confirmado) return;
     this.error.set(null);
     this.cancelandoId.set(reserva.id);
     try {
       await this.reservaService.cancelarReserva(reserva.id);
       this.refresh.update((v) => v + 1);
+      this.toast.ok('Reserva cancelada.');
     } catch (err) {
-      this.error.set(mensajeDeError(err, 'No se pudo cancelar la reserva.'));
+      const mensaje = mensajeDeError(err, 'No se pudo cancelar la reserva.');
+      this.error.set(mensaje);
+      this.toast.error(mensaje);
     } finally {
       this.cancelandoId.set(null);
     }

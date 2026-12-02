@@ -294,3 +294,17 @@
     padding: 24px 20px;
   }
 }
+
+// Las tablas anchas (reservas, usuarios, reportes) se desplazan dentro de su tarjeta
+// en lugar de ensanchar toda la página en celulares y tablets.
+.panel-content {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .panel-card:has(> .panel-table) {
+    overflow-x: auto;
+  }
+  .panel-table {
+    min-width: 640px;
+  }
+}

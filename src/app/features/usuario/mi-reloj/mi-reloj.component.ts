@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { WearableService } from '@core/services/wearable.service';
 import { mensajeDeError } from '@core/utils/http-error.util';
 import { TipoNotificacion } from '@models/wearable.model';
+import { ToastService } from '@core/services/toast.service';
 
 interface TipoAviso {
   tipo: TipoNotificacion;
@@ -346,6 +347,7 @@ interface TipoAviso {
 })
 export class MiRelojComponent implements OnInit, OnDestroy {
   wear = inject(WearableService);
+  private toast = inject(ToastService);
   private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private refrescos: ReturnType<typeof setTimeout>[] = [];
 
@@ -413,11 +415,18 @@ export class MiRelojComponent implements OnInit, OnDestroy {
   }
 
   async desvincular(id: number, nombre: string): Promise<void> {
-    if (!confirm(`¿Desvincular "${nombre}"? Dejará de recibir avisos.`)) return;
+    const confirmado = await this.toast.confirmar(
+      `¿Desvincular "${nombre}"? Dejará de recibir avisos.`,
+      { aceptar: 'Desvincular', peligro: true },
+    );
+    if (!confirmado) return;
     try {
       await this.wear.desvincular(id);
+      this.toast.ok(`"${nombre}" desvinculado.`);
     } catch (err) {
-      this.error.set(mensajeDeError(err, 'No se pudo desvincular.'));
+      const mensaje = mensajeDeError(err, 'No se pudo desvincular.');
+      this.error.set(mensaje);
+      this.toast.error(mensaje);
     }
   }
 

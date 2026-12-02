@@ -4,6 +4,7 @@ import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { SalasService } from '@core/services/salas.service';
 import { mensajeDeError } from '@core/utils/http-error.util';
 import { Sala, SalaFormData } from '@models/sala.model';
+import { ToastService } from '@core/services/toast.service';
 
 interface SalaEdicion {
   nombre: string;
@@ -413,6 +414,7 @@ function edicionAFormData(e: SalaEdicion): SalaFormData {
 })
 export class AdminSalasComponent {
   private salasService = inject(SalasService);
+  private toast = inject(ToastService);
 
   salas = this.salasService.salas;
 
@@ -544,11 +546,10 @@ export class AdminSalasComponent {
   }
 
   async eliminar(salaId: string, nombre: string): Promise<void> {
-    const confirmado =
-      typeof window !== 'undefined' &&
-      window.confirm(
-        `¿Eliminar la sala "${nombre}"? Esta acción no se puede deshacer.`,
-      );
+    const confirmado = await this.toast.confirmar(
+      `¿Eliminar la sala "${nombre}"? Esta acción no se puede deshacer.`,
+      { aceptar: 'Eliminar', peligro: true },
+    );
     if (!confirmado) return;
 
     this.errorGlobal.set(null);
@@ -557,27 +558,30 @@ export class AdminSalasComponent {
       await this.salasService.eliminarSala(salaId);
       delete this.ediciones[salaId];
       delete this.archivosImagen[salaId];
+      this.toast.ok(`Sala "${nombre}" eliminada.`);
     } catch (err) {
       const mensaje = mensajeDeError(err, 'No se pudo eliminar la sala.');
       const forzar =
         mensaje.toLowerCase().includes('reserva') &&
-        typeof window !== 'undefined' &&
-        window.confirm(
-          `${mensaje}\n\n¿Eliminar de todas formas junto con sus reservas asociadas?`,
-        );
+        (await this.toast.confirmar(
+          `${mensaje} ¿Eliminar de todas formas junto con sus reservas asociadas?`,
+          { aceptar: 'Eliminar todo', peligro: true },
+        ));
 
       if (forzar) {
         try {
           await this.salasService.eliminarSala(salaId, true);
           delete this.ediciones[salaId];
           delete this.archivosImagen[salaId];
+          this.toast.ok(`Sala "${nombre}" y sus reservas eliminadas.`);
         } catch (err2) {
-          this.errorGlobal.set(
-            mensajeDeError(err2, 'No se pudo eliminar la sala.'),
-          );
+          const m2 = mensajeDeError(err2, 'No se pudo eliminar la sala.');
+          this.errorGlobal.set(m2);
+          this.toast.error(m2);
         }
       } else {
         this.errorGlobal.set(mensaje);
+        this.toast.error(mensaje);
       }
     } finally {
       this.eliminandoId.set(null);

@@ -63,14 +63,14 @@ import { AdminSearchComponent } from '@shared/components/admin-search/admin-sear
               routerLinkActive="active"
               class="panel-nav-item"
             >
-              <span class="panel-nav-icon">☺</span> Usuarios
+              <span class="panel-nav-icon">◉</span> Usuarios
             </a>
             <a
               routerLink="/admin/mensajes"
               routerLinkActive="active"
               class="panel-nav-item"
             >
-              <span class="panel-nav-icon">✉</span> Mensajes
+              <span class="panel-nav-icon">@</span> Mensajes
             </a>
             <a
               routerLink="/admin/eventos"

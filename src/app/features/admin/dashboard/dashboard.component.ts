@@ -75,7 +75,7 @@ import { Mensaje } from '@models/mensaje.model';
         <a routerLink="/admin/reservas" class="quick-item"
           >▦ Gestionar reservas</a
         >
-        <a routerLink="/admin/mensajes" class="quick-item">✉ Ver mensajes</a>
+        <a routerLink="/admin/mensajes" class="quick-item">@ Ver mensajes</a>
         <a routerLink="/admin/salas" class="quick-item">▧ Editar salas</a>
         <a routerLink="/admin/reportes" class="quick-item">≡ Ver reportes</a>
       </div>

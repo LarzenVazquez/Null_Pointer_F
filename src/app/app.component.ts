@@ -5,6 +5,7 @@ import { NavbarComponent } from '@layouts/public-layout/components/navbar/navbar
 import { FooterComponent } from '@layouts/public-layout/components/footer/footer.component';
 import { SeasonalThemeComponent } from '@shared/components/seasonal-theme/seasonal-theme.component';
 import { PwaBannerComponent } from '@shared/components/pwa-banner/pwa-banner.component';
+import { ToastHostComponent } from '@shared/components/toast-host/toast-host.component';
 import { EventoCalendarioService } from '@services/evento-calendario.service';
 import { AnalyticsService } from '@core/services/analytics.service';
 import { filter, map } from 'rxjs';
@@ -20,6 +21,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
     FooterComponent,
     SeasonalThemeComponent,
     PwaBannerComponent,
+    ToastHostComponent,
   ],
   template: `
     <app-seasonal-theme />
@@ -37,6 +39,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
     </div>
 
     <app-pwa-banner />
+    <app-toast-host />
   `,
   styles: [
     `

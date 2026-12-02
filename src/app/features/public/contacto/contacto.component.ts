@@ -115,7 +115,7 @@ import { mensajeDeError } from '@core/utils/http-error.util';
             </div>
           </div>
           <div class="info-item">
-            <div class="info-icon">✉</div>
+            <div class="info-icon">@</div>
             <div>
               <div class="info-label">Correo</div>
               <a class="info-val" href="mailto:contacto@nullpointer.mx"
@@ -160,7 +160,7 @@ import { mensajeDeError } from '@core/utils/http-error.util';
               >TikTok</a
             >
             <a class="social-btn" href="#" target="_blank" rel="noopener"
-              >▶ YouTube</a
+              >► YouTube</a
             >
           </div>
         </aside>
