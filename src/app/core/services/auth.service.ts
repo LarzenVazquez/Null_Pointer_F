@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '@environments/environment';
 import { CriptoService } from '@core/services/cripto.service';
@@ -95,13 +95,25 @@ export class AuthService {
   }
 
   async login(credentials: AuthCredentials): Promise<AuthResponse> {
-    const payloadCifrado = await this.cripto.cifrar(credentials);
+    const enviar = async () =>
+      firstValueFrom(
+        this.http.post<LoginResponse>(
+          `${API_URL}/login`,
+          await this.cripto.cifrar(credentials),
+          { withCredentials: true },
+        ),
+      );
 
-    const res = await firstValueFrom(
-      this.http.post<LoginResponse>(`${API_URL}/login`, payloadCifrado, {
-        withCredentials: true,
-      }),
-    );
+    let res: LoginResponse;
+    try {
+      res = await enviar();
+    } catch (err) {
+      // 400 = el servidor no pudo descifrar: reinició y cambió su llave RSA.
+      // Se pide la llave nueva y se reintenta una sola vez.
+      if (!(err instanceof HttpErrorResponse) || err.status !== 400) throw err;
+      this.cripto.invalidarLlave();
+      res = await enviar();
+    }
 
     const user = mapearUsuario(res.usuario);
     this.persistSession(user, res.accessToken);

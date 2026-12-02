@@ -25,6 +25,14 @@ export class CriptoService {
 
   private llavePublicaCache: CryptoKey | null = null;
 
+  /**
+   * El backend genera una llave RSA nueva cada vez que arranca (deploy o reinicio en Render).
+   * Si la pestaña tenía guardada la anterior, se descarta para pedir la nueva.
+   */
+  invalidarLlave(): void {
+    this.llavePublicaCache = null;
+  }
+
   private async obtenerLlavePublica(): Promise<CryptoKey> {
     if (this.llavePublicaCache) return this.llavePublicaCache;
 

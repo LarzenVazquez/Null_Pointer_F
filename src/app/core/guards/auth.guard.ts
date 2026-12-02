@@ -32,12 +32,17 @@ export function rutaInicioSegunRol(auth: AuthService): string {
   return '/usuario';
 }
 
-export const guestGuard: CanActivateFn = () => {
+export const guestGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   if (!auth.isAuthenticated()) return true;
 
-  router.navigate([rutaInicioSegunRol(auth)]);
-  return false;
+  // Si ya hay sesión y venía de una página interna (?redirect=/usuario/...), se regresa ahí.
+  const redirect = route.queryParamMap.get('redirect');
+  const destino =
+    redirect && redirect.startsWith('/') && !redirect.startsWith('//')
+      ? redirect
+      : rutaInicioSegunRol(auth);
+  return router.parseUrl(destino);
 };
