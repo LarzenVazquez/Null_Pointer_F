@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, convertToParamMap, provideRouter } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
-import { authGuard, guestGuard } from './auth.guard';
+import { authGuard, guestGuard, reservarGuard } from './auth.guard';
 
 /** Pruebas de los guards de rutas: acceso a páginas privadas y regreso después del login. */
 describe('Guards de autenticación', () => {
@@ -69,5 +69,23 @@ describe('Guards de autenticación', () => {
     roles = ['Administrador'];
     const r = TestBed.runInInjectionContext(() => guestGuard(ruta(), estado('/auth/login'))) as UrlTree;
     expect(TestBed.inject(Router).serializeUrl(r)).toBe('/admin');
+  });
+
+  it('reservarGuard sin sesión manda al login y regresa a nueva-reserva con la sala', () => {
+    const r = TestBed.runInInjectionContext(() =>
+      reservarGuard(ruta({ sala: 'Sala A' }), estado('/reservas?sala=Sala%20A')),
+    ) as UrlTree;
+    const router = TestBed.inject(Router);
+    expect(r.root.children['primary'].segments.map((s) => s.path)).toEqual(['auth', 'login']);
+    expect(router.parseUrl(r.queryParams['redirect']).queryParams['sala']).toBe('Sala A');
+    expect(r.queryParams['redirect']).toContain('/usuario/nueva-reserva');
+  });
+
+  it('reservarGuard con sesión manda directo a nueva-reserva', () => {
+    autenticado = true;
+    const r = TestBed.runInInjectionContext(() =>
+      reservarGuard(ruta(), estado('/reservas')),
+    ) as UrlTree;
+    expect(TestBed.inject(Router).serializeUrl(r)).toBe('/usuario/nueva-reserva');
   });
 });

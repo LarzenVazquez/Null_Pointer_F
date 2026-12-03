@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/reservas", "destination": "/index.csr.html" },
     { "source": "/usuario", "destination": "/index.csr.html" },
     { "source": "/usuario/:path*", "destination": "/index.csr.html" },
     { "source": "/admin", "destination": "/index.csr.html" },

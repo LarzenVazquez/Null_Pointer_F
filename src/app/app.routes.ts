@@ -1,5 +1,10 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, roleGuard } from '@core/guards/auth.guard';
+import {
+  authGuard,
+  guestGuard,
+  reservarGuard,
+  roleGuard,
+} from '@core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -24,11 +29,10 @@ export const routes: Routes = [
       ),
   },
   {
+    // Ya no hay formulario público: reservar requiere cuenta (ver reservarGuard).
     path: 'reservas',
-    loadComponent: () =>
-      import('@features/public/reservas/reservas.component').then(
-        (m) => m.ReservasComponent,
-      ),
+    canActivate: [reservarGuard],
+    children: [],
   },
   {
     path: 'nosotros',

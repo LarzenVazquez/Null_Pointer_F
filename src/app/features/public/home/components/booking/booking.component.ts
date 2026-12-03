@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { hoyLocal } from '@core/utils/fecha.util';
 
@@ -66,7 +67,12 @@ export class BookingComponent {
     duracion: '1 hora',
   };
 
+  private router = inject(Router);
+
+  /** Lleva al flujo de reserva (pide iniciar sesión si no hay cuenta). */
   verificar(): void {
-    console.log('Verificando disponibilidad:', this.booking);
+    this.router.navigate(['/reservas'], {
+      queryParams: { sala: this.booking.sala },
+    });
   }
 }

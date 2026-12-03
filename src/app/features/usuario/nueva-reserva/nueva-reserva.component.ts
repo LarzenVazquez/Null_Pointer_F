@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgFor, NgIf } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SalasService } from '@core/services/salas.service';
 import { ServiciosService } from '@core/services/servicios.service';
 import { ReservaService } from '@core/services/reserva.service';
@@ -421,6 +421,7 @@ export class NuevaReservaComponent {
   private reservaService = inject(ReservaService);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   paso = signal<Paso>(1);
   /** Reserva que devolvió el servidor; cuando existe se muestra la vista de éxito. */
@@ -457,7 +458,21 @@ export class NuevaReservaComponent {
     return this.horas.filter((h) => h > horaActual);
   });
 
+  /** Sala elegida antes de entrar (?sala=Sala A desde la tarjeta de la sala). */
+  private salaPreseleccion = this.route.snapshot.queryParamMap.get('sala');
+
   constructor() {
+    effect(() => {
+      if (!this.salaPreseleccion || this.salaId()) return;
+      const sala = this.salas().find(
+        (s) => s.name === this.salaPreseleccion || s.id === this.salaPreseleccion,
+      );
+      if (sala) {
+        this.salaId.set(sala.id);
+        this.salaPreseleccion = null;
+      }
+    });
+
     // Si cambia la fecha y la hora elegida ya no está disponible, se pasa a la primera libre.
     effect(() => {
       const disponibles = this.horasDisponibles();

@@ -46,3 +46,25 @@ export const guestGuard: CanActivateFn = (route) => {
       : rutaInicioSegunRol(auth);
   return router.parseUrl(destino);
 };
+
+/**
+ * /reservas: reservar requiere cuenta. Con sesión se va al flujo real
+ * (/usuario/nueva-reserva); sin sesión, al login y de regreso al flujo.
+ * Conserva la sala elegida (?sala=Sala A).
+ */
+export const reservarGuard: CanActivateFn = (route) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  const sala = route.queryParamMap.get('sala');
+  const destino = router.serializeUrl(
+    router.createUrlTree(['/usuario/nueva-reserva'], {
+      queryParams: sala ? { sala } : {},
+    }),
+  );
+
+  if (auth.isAuthenticated()) return router.parseUrl(destino);
+  return router.createUrlTree(['/auth/login'], {
+    queryParams: { redirect: destino },
+  });
+};
